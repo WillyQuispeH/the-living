@@ -1,16 +1,86 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
+// CSP: ya no hace falta 'unsafe-eval' (antes se usaba Babel en el navegador).
+// 'unsafe-inline' sigue en script-src por los scripts de hidratación de Next y el JSON-LD.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.youtube.com https://s.ytimg.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "img-src 'self' https: data: blob:",
+  "media-src 'self' https:",
+  `connect-src 'self' https://api-asset.portalfirma.cl${isDev ? " ws:" : ""}`,
+  "frame-src 'self' https://www.google.com https://maps.google.com https://www.openstreetmap.org https://www.youtube-nocookie.com https://www.youtube.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://api.whatsapp.com mailto:",
+  "object-src 'none'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Content-Security-Policy", value: csp },
+];
+
+// URLs del sitio anterior (.html) → rutas nuevas. 301 para conservar el SEO.
+const legacyPages: [string, string][] = [
+  ["/index.html", "/"],
+  ["/Catalogo.html", "/catalogo"],
+  ["/OfreceTuPropiedad.html", "/ofrece-tu-propiedad"],
+  ["/ComoFunciona.html", "/como-funciona"],
+  ["/Ejecutivos.html", "/ejecutivos"],
+  ["/Blog.html", "/blog"],
+  ["/Favoritos.html", "/favoritos"],
+  ["/Legal.html", "/legal"],
+  ["/Academy.html", "/academy"],
+  ["/Match.html", "/match"],
+  ["/404.html", "/"],
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+  output: "standalone",
+  poweredByHeader: false,
+  images: {
+    qualities: [60, 75, 85],
+    remotePatterns: [
+      { protocol: "https", hostname: "demoazimg.prop360.cl" },
+      { protocol: "https", hostname: "www.theliving.cl" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "img.youtube.com" },
+      { protocol: "https", hostname: "i.ytimg.com" },
+    ],
+  },
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/uploads/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/Propiedad.html",
+        has: [{ type: "query", key: "id", value: "(?<id>\\d+)" }],
+        destination: "/propiedad/:id",
+        permanent: true,
       },
-    },
+      {
+        source: "/Articulo.html",
+        has: [{ type: "query", key: "id", value: "(?<id>[\\w-]+)" }],
+        destination: "/blog/:id",
+        permanent: true,
+      },
+      { source: "/Propiedad.html", destination: "/catalogo", permanent: true },
+      { source: "/Articulo.html", destination: "/blog", permanent: true },
+      ...legacyPages.map(([source, destination]) => ({ source, destination, permanent: true })),
+    ];
   },
 };
 

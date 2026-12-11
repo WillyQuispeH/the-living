@@ -1,0 +1,19 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_ASSET_PUBLIC_KEY: ${NEXT_PUBLIC_ASSET_PUBLIC_KEY:-}
+    image: theliving-web
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - path: .env.production.local
+        required: false
+    volumes:
+      - forms-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  forms-data:
