@@ -20,5 +20,6 @@ const WHATSAPP_FLOAT_PAGES: string[] = [routes.home, routes.comoFunciona, routes
 export function MobileShell() {
   const pathname = usePathname();
   if (!pathname || !WHATSAPP_FLOAT_PAGES.includes(pathname)) return null;
-  return <WhatsAppFloat />;
+  // En Equipo el botón va junto a la barra lateral de 300px (escritorio), como en legacy.
+  return <WhatsAppFloat className={pathname === routes.ejecutivos ? "min-[1001px]:left-[328px]" : ""} />;
 }

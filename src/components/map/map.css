@@ -1,0 +1,163 @@
+/* Estilos del DOM que genera Leaflet (pines de precio, clusters y popups).
+   Copiados de legacy/Catalogo.html; Leaflet crea estos nodos fuera de React,
+   así que no pueden llevar clases de Tailwind compiladas por componente. */
+
+.tl-leaflet {
+  font-family: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  background: #eee;
+}
+.tl-leaflet .leaflet-control-layers,
+.tl-leaflet .leaflet-bar a {
+  font-family: inherit;
+}
+
+/* Cluster de pines */
+.tl-cluster {
+  background: none;
+  border: none;
+}
+.tl-cluster span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #141412;
+  color: #c9a96e;
+  font-size: 14.5px;
+  font-weight: 700;
+  border: 2px solid rgba(201, 169, 110, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Pin de precio */
+.tl-pin {
+  background: none;
+  border: none;
+}
+.tl-pin__pill {
+  display: inline-block;
+  position: relative;
+  transform: translate(-50%, -140%);
+  white-space: nowrap;
+  background: #141412;
+  color: #c9a96e;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 6px 11px;
+  border-radius: 16px;
+  border: 1px solid rgba(201, 169, 110, 0.55);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease;
+}
+.tl-pin__pill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #141412;
+}
+.tl-pin:hover .tl-pin__pill,
+.tl-pin.is-hover .tl-pin__pill,
+.tl-pin:focus-visible .tl-pin__pill {
+  transform: translate(-50%, -150%) scale(1.06);
+  background: #000;
+  z-index: 1000;
+}
+.tl-pin.is-hover .tl-pin__pill::after,
+.tl-pin:hover .tl-pin__pill::after {
+  border-top-color: #000;
+}
+.tl-pin:focus-visible {
+  outline: none;
+}
+.tl-pin:focus-visible .tl-pin__pill {
+  outline: 2px solid #c9a96e;
+  outline-offset: 2px;
+}
+
+/* Popup */
+.tl-leaflet .leaflet-popup-content-wrapper {
+  border-radius: 4px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+.tl-leaflet .leaflet-popup-content {
+  margin: 0;
+  width: 220px !important;
+}
+.tl-pop {
+  font-family: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+}
+.tl-pop__img {
+  height: 110px;
+  background-size: cover;
+  background-position: center;
+  background-color: #ddd;
+}
+.tl-pop__body {
+  padding: 12px 14px;
+}
+.tl-pop__op {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c9a96e;
+  margin-bottom: 5px;
+}
+.tl-pop__title {
+  font-family: var(--font-living-display), var(--font-montserrat), system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 500;
+  color: #2c2c2a;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.tl-pop__price {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #2c2c2a;
+  margin-bottom: 10px;
+}
+.tl-leaflet a.tl-pop__cta {
+  display: inline-block;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #141412;
+  text-decoration: none;
+  border-bottom: 1px solid #c9a96e;
+  padding-bottom: 2px;
+}
+.tl-leaflet a.tl-pop__cta:hover,
+.tl-leaflet a.tl-pop__cta:focus-visible {
+  color: #c9a96e;
+}
+
+/* Etiqueta de sector (círculo) */
+.tl-sector-tip {
+  font-family: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: #2c2c2a;
+  border: 1px solid rgba(201, 169, 110, 0.55);
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-pin__pill {
+    transition: none;
+  }
+}

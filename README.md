@@ -8,8 +8,8 @@ Migrado desde el sitio estático original (guardado localmente en `legacy/`, fue
 
 ```bash
 cp .env.example .env.local   # completar valores
-npm install
-npm run dev                  # http://localhost:3000
+yarn install                 # usar sólo yarn (yarn.lock); no npm
+yarn dev                     # http://localhost:3000
 ```
 
 ## Producción con Docker

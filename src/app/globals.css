@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* No escanear salidas de build ni el sitio antiguo (su JS compilado trae clases escapadas). */
+@source not "../../.next";
+@source not "../../legacy";
 
 /* ── Tema The Living Co. ─────────────────────────────────────────
    Paleta y tokens del sitio original (legacy/index.html :root). */

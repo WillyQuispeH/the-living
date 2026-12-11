@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Sitio estático original (referencia local, fuera de git).
+    "legacy/**",
   ]),
 ]);
 
