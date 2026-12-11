@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Living Co. — sitio web
 
-## Getting Started
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Zustand · Docker.
 
-First, run the development server:
+Migrado desde el sitio estático original (guardado localmente en `legacy/`, fuera de git).
+
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # completar valores
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Producción con Docker
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.production.local   # SMTP, FORMS_TO, etc. (runtime)
+NEXT_PUBLIC_SITE_URL=https://www.theliving.cl \
+NEXT_PUBLIC_ASSET_PUBLIC_KEY=pk_live_xxx \
+docker compose up -d --build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Las variables `NEXT_PUBLIC_*` se incrustan al construir (build args).
+- Los secretos (SMTP) se pasan en runtime con `.env.production.local`; nunca entran a la imagen.
+- Si no hay SMTP configurado, los formularios se guardan en el volumen `forms-data` (`/app/data/forms.jsonl`).
+- Healthcheck: `GET /api/health`.
 
-## Learn More
+## Estructura
 
-To learn more about Next.js, take a look at the following resources:
+| Carpeta | Contenido |
+|---|---|
+| `src/app` | Rutas (App Router) |
+| `src/components/layout` | Header, footer, newsletter, cookies, shell móvil |
+| `src/components/ui` | Primitivas reutilizables |
+| `src/lib/properties` | Catálogo, formato, privacidad de ubicación, cliente de la API Asset (ver su README) |
+| `src/stores` | Stores de Zustand (favoritos, filtros, catálogo, UI, toast) |
+| `src/data` | Catálogo (`catalog.json`), ejecutivos, artículos |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## URLs antiguas
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Las rutas `.html` del sitio anterior redirigen con 301 a las nuevas (ver `next.config.ts`).
