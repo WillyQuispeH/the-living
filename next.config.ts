@@ -47,6 +47,15 @@ const legacyPages: [string, string][] = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // Tailwind CSS 4 con Turbopack: sin este loader, @theme/@apply/@utility llegan sin compilar.
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
   images: {
     qualities: [60, 75, 85],
     remotePatterns: [

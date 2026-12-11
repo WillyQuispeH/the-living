@@ -9,8 +9,8 @@ ARG NODE_VERSION=22-alpine
 FROM node:${NODE_VERSION} AS deps
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json yarn.lock ./
+RUN yarn install --frozen-lockfile --non-interactive && yarn cache clean
 
 # ── Build ───────────────────────────────────────────────────
 FROM node:${NODE_VERSION} AS builder
@@ -23,7 +23,7 @@ ARG NEXT_PUBLIC_ASSET_PUBLIC_KEY
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
     NEXT_PUBLIC_ASSET_PUBLIC_KEY=${NEXT_PUBLIC_ASSET_PUBLIC_KEY} \
     NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+RUN yarn build
 
 # ── Runtime ─────────────────────────────────────────────────
 FROM node:${NODE_VERSION} AS runner
