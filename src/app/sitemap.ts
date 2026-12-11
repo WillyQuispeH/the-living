@@ -1,0 +1,39 @@
+import type { MetadataRoute } from "next";
+import { SITE_URL, routes } from "@/lib/site";
+import { ARTICLES } from "@/data/articles";
+import { getAllPropertyIds } from "@/lib/properties";
+
+// Port de legacy/sitemap.xml a las rutas nuevas, más cada propiedad y cada artículo.
+// Fuera del sitemap: /academy y /match (ocultas), /favoritos (privada) y /api.
+
+const url = (path: string) => `${SITE_URL}${path}`;
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+
+  const pages: MetadataRoute.Sitemap = [
+    { url: url(routes.home), lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: url(routes.catalogo), lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: url(routes.ofrece), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    { url: url(routes.comoFunciona), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: url(routes.ejecutivos), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: url(routes.blog), lastModified: now, changeFrequency: "weekly", priority: 0.6 },
+    { url: url(routes.legal), lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+  ];
+
+  const articles: MetadataRoute.Sitemap = ARTICLES.map((a) => ({
+    url: url(routes.articulo(a.slug)),
+    lastModified: new Date(a.isoDate),
+    changeFrequency: "monthly",
+    priority: 0.5,
+  }));
+
+  const properties: MetadataRoute.Sitemap = getAllPropertyIds().map((id) => ({
+    url: url(routes.propiedad(id)),
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
+  return [...pages, ...properties, ...articles];
+}

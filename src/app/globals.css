@@ -148,3 +148,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Móvil (legacy/mobile-shell.js): inputs a 16px para que iOS no haga zoom al enfocar. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

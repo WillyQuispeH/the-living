@@ -6,6 +6,7 @@ export type Operation = "Venta" | "Arriendo";
 
 export interface PropertyAgent {
   name: string;
+  /** Foto del corredor (algunas entradas antiguas no la traen). */
   img: string | null;
   phone: string | null;
   email: string | null;
@@ -21,7 +22,8 @@ export interface PropertyAreas {
 
 export interface PropertyFacts {
   parking: number | null;
-  storage: number | null;
+  /** Cantidad de bodegas, o `true` si sólo se sabe que tiene bodega. */
+  storage: number | boolean | null;
   privados: number | null;
   floor: number | null;
   orientation: string | null;
@@ -29,8 +31,35 @@ export interface PropertyFacts {
   year: number | null;
 }
 
+/** Claves que pueden venir del texto del aviso (ver extractFacts). */
+export type FactKey =
+  | keyof PropertyFacts
+  | "beds"
+  | "baths"
+  | "areaUtil"
+  | "areaTotal"
+  | "areaCons"
+  | "areaTerr";
+
 export interface Property {
+  /**
+   * Id público (ruta /propiedad/:id). Es el código de Asset cuando es numérico;
+   * si Asset llegara a usar un código con letras, se usa un número negativo
+   * estable derivado del código (ver asset-api.ts) y el código va en `code`.
+   */
   id: number;
+  /** Código de Asset (sólo en fichas sincronizadas en vivo). */
+  code?: string;
+  /** Id antiguo de Convecta, para enlaces y favoritos ya guardados. */
+  legacyId?: number | string;
+  /** Título del aviso en Asset, sin numeración de calles. */
+  headline?: string | null;
+  /** Fecha de última modificación en Asset (ISO). */
+  updated?: string | null;
+  /** Sólo se conoce el resumen del listado de Asset: falta pedir la ficha completa. */
+  partial?: boolean;
+  /** «Departamento con jardín», si algún día lo trae la API (ver isGardenApt). */
+  gardenApt?: boolean;
   title: string;
   subtitle: string;
   type: PropertyType;
@@ -53,8 +82,8 @@ export interface Property {
   areaTerr: number | null;
   areas: PropertyAreas;
   facts: PropertyFacts;
-  /** Claves de `facts` que se extrajeron del texto del aviso (no de campos estructurados). */
-  fromText: (keyof PropertyFacts)[];
+  /** Datos que se extrajeron del texto del aviso (no de campos estructurados). */
+  fromText: FactKey[];
   /** Id de YouTube. */
   video: string | null;
   videoVertical?: boolean;
