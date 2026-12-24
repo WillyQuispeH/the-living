@@ -106,10 +106,9 @@ ssh -N -L 4300:127.0.0.1:4300 -L 4301:127.0.0.1:4301 theliving
 ## Conectar los dominios
 
 1. En el DNS, crear registros `A` hacia la IPv4 del servidor (y `AAAA` hacia la IPv6, si se usa).
-2. Editar `servidor/Caddyfile`: agregar o descomentar el bloque del dominio (activo hoy: `sanity.theliving.cl`). Copiarlo y recargar:
+2. Agregar el bloque del dominio en `servidor/Caddyfile` y subirlo a git. Cuando el DNS ya responda con la IP del servidor, `git pull` en el servidor y, desde tu equipo:
    ```powershell
-   scp servidor/Caddyfile theliving-admin:/tmp/Caddyfile
-   ssh theliving-admin "sudo install -m 644 /tmp/Caddyfile /etc/caddy/Caddyfile && sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy"
+   ssh theliving-admin "sudo install -m 644 /home/theliving/servidor/Caddyfile /etc/caddy/Caddyfile && sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy"
    ```
 3. Para el sitio: en `www/.env.prod` de tu equipo, poner la URL final en `NEXT_PUBLIC_SITE_URL`, copiarlo y construir (ver «Desplegar»): el valor queda dentro de la imagen, así que hay que reconstruir.
 4. Para el panel: en sanity.io/manage → API → CORS origins, agregar la URL del panel con «Allow credentials».

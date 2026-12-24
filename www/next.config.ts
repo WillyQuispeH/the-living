@@ -42,6 +42,22 @@ const legacyPages: [string, string][] = [
   ["/Academy.html", "/academy"],
   ["/Match.html", "/match"],
   ["/404.html", "/"],
+  // Sitio anterior en www.theliving.cl (ASP.NET)
+  ["/index.aspx", "/"],
+  ["/contacto.aspx", "/#contacto"],
+  ["/quienesSomos.aspx", "/ejecutivos"],
+  ["/listado.aspx", "/catalogo"],
+  // Fichas: /5989 (el mismo código que hoy)
+  ["/:id(\\d+)", "/propiedad/:id"],
+  // Búsquedas: /Casa/Venta/Vitacura, /Todos_los_tipos/Todas_las_comunas. La comuna no se conserva.
+  ...["Todos_los_tipos", "Casa", "Departamento", "Oficina", "Sitio", "Parcela"].flatMap((tipo): [string, string][] => {
+    const filtro = tipo === "Todos_los_tipos" ? "" : `&tipo=${tipo.toLowerCase()}`;
+    return [
+      [`/${tipo}/Venta/:comuna*`, `/catalogo?operacion=venta${filtro}`],
+      [`/${tipo}/Arriendo/:comuna*`, `/catalogo?operacion=arriendo${filtro}`],
+      [`/${tipo}/:resto*`, `/catalogo?operacion=todas${filtro}`],
+    ];
+  }),
 ];
 
 const nextConfig: NextConfig = {

@@ -1,13 +1,14 @@
 # Proxy de The Living Co. HTTPS automático cuando el DNS del dominio apunte a este servidor.
-# Activar un dominio: apuntar el DNS, descomentar su bloque y recargar (ver servidor/README.md).
-#
-# www.theliving.cl {
-#     encode zstd gzip
-#     reverse_proxy 127.0.0.1:4300
-# }
-# theliving.cl {
-#     redir https://www.theliving.cl{uri} permanent
-# }
+# Activar un dominio: apuntar primero el DNS, agregar su bloque y recargar (ver servidor/README.md).
+
+# Sitio
+www.theliving.cl {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:4300
+}
+theliving.cl {
+    redir https://www.theliving.cl{uri} permanent
+}
 
 # Panel del blog (Sanity Studio)
 sanity.theliving.cl {
