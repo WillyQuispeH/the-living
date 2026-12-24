@@ -5,6 +5,63 @@ Las versiones vigentes están en [VERSION.md](./VERSION.md).
 
 ---
 
+## [2026-12-22] Proyecto separado en www y app-sanity, blog con Sanity y Docker — Willy Abad
+**Rama:** `feature/migracion-paginas`
+**Servicios:** `theliving-www` (antes `theliving-web`) 1.1.0 → 1.2.0 · `theliving-app-sanity` 1.0.0 (nuevo)
+
+### theliving-www — v1.2.0 (MINOR)
+**Fecha:** 2026-12-22
+**Descripción:** El sitio pasa a la carpeta `www/` y la Revista puede leer sus artículos desde Sanity, con el mismo diseño y las mismas URLs. Sin `SANITY_PROJECT_ID` sigue usando los artículos del código.
+
+Archivos modificados:
+- estructura
+  - `src/`, `public/` y archivos de configuración → `www/` [RENOMBRADO]: se mueven sin cambios, salvo los listados abajo.
+- lib
+  - `www/src/lib/blog/index.ts` [NUEVO]: `getArticles`, `getArticle`, `pickFeatured`, `pickPopular` y `pickRelated`; elige entre Sanity y los artículos locales. Si Sanity falla, Next conserva la última versión buena de la página.
+  - `www/src/lib/blog/queries.ts` [NUEVO]: consultas GROQ; sólo artículos publicados y con fecha cumplida.
+  - `www/src/lib/blog/convert.ts` [NUEVO]: documento de Sanity → `Article` (fecha de Chile, minutos de lectura, enlaces seguros).
+- data
+  - `www/src/data/articles.ts` [ACTUALIZADO]: el modelo suma listas numeradas, imágenes, texto con enlace y campos SEO; las funciones de lectura pasan a `lib/blog`.
+- pages
+  - `www/src/app/blog/page.tsx`, `www/src/app/blog/[slug]/page.tsx` [ACTUALIZADO]: leen de `lib/blog` y se regeneran cada 5 minutos; los artículos nuevos se generan al visitarlos. Meta title, imagen social y `noindex` por artículo.
+  - `www/src/app/sitemap.ts` [ACTUALIZADO]: incluye los artículos de Sanity y omite los `noindex`.
+- components
+  - `www/src/app/blog/_components/BlogSidebar.tsx` [ACTUALIZADO]: recibe los más leídos por props.
+  - `www/src/app/blog/[slug]/_components/ArticleBody.tsx` [ACTUALIZADO]: listas numeradas, imágenes y enlaces.
+- api
+  - `www/src/app/api/forms/deliver.ts` [ACTUALIZADO]: evita que el build copie todo el proyecto dentro de la imagen.
+- config
+  - `www/next.config.ts` [ACTUALIZADO]: permite imágenes de `cdn.sanity.io`; la caché de imágenes se limita a 150 MB.
+  - `www/Dockerfile`, `www/.dockerignore` [ACTUALIZADO]: build args `SANITY_PROJECT_ID` y `SANITY_DATASET`.
+  - `www/package.json`, `www/yarn.lock` [ACTUALIZADO]: `@sanity/client`; el paquete pasa a llamarse `theliving-www` y el puerto es 4300.
+  - `www/eslint.config.mjs` [ACTUALIZADO]: se quita la exclusión de `legacy/`, que ya no está dentro del proyecto.
+  - `www/.env.example` [NUEVO]: ahora se versiona, sin valores reales.
+
+### theliving-app-sanity — v1.0.0 (nuevo)
+**Fecha:** 2026-12-22
+**Descripción:** Panel de Sanity propio de The Living para escribir la Revista.
+
+Archivos modificados:
+- schemaTypes
+  - `app-sanity/schemaTypes/post.ts`, `author.ts`, `seo.ts`, `cta.ts` [NUEVO]: artículo, autor, SEO y llamado a la acción por comuna.
+  - `app-sanity/schemaTypes/blockContent.ts`, `blocks.ts`, `index.ts` [NUEVO]: contenido con cifras, tablas, citas, imágenes y enlaces.
+- scripts
+  - `app-sanity/scripts/import-articles.ts` [NUEVO]: importa los artículos actuales; `--dry-run` verifica la conversión y nunca pisa lo existente.
+- config
+  - `app-sanity/sanity.config.ts`, `sanity.cli.ts`, `structure.ts`, `package.json`, `yarn.lock`, `.yarnrc`, `tsconfig.json`, `.env.example`, `README.md` [NUEVO]: configuración del panel.
+  - `app-sanity/Dockerfile`, `nginx.conf`, `.dockerignore` [NUEVO]: panel estático servido con nginx sin root, con `noindex`.
+
+### Repositorio / infraestructura (sin versión)
+- `docker-compose.yml` [ACTUALIZADO]: servicios `www` y `app-sanity` con imágenes `willyquispe/*`, puertos sólo en `127.0.0.1`, sin root, sólo lectura, límites de CPU y memoria y rotación de logs.
+- `start-dev.ps1` [NUEVO]: levanta `www` (4300) y `app-sanity` (4301) con un solo comando; `-SinSanity`, `-Detener` y `-Simular`.
+- `.env.example` [NUEVO]: variables públicas de Docker.
+- `.gitignore` [ACTUALIZADO]: reglas para ambas carpetas; ignora los secretos y versiona los `.env.example`.
+- `AGENTS.md` [NUEVO]: guía de la raíz; la de Next.js queda en `www/AGENTS.md`.
+- `README.md` [ACTUALIZADO]: estructura, Docker y publicación en Docker Hub.
+- `TAREAS.md` [NUEVO]: plan de despliegue a producción.
+
+---
+
 ## [2026-12-11] Migración de portada, catálogo, ficha, favoritos, equipo, ofrece y Match; Tailwind y yarn — Willy Abad
 **Rama:** `feature/migracion-paginas`
 **Servicios:** `theliving-web` 1.0.0 → 1.1.0

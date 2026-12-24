@@ -1,19 +1,13 @@
-services:
-  web:
-    build:
-      context: .
-      args:
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
-        NEXT_PUBLIC_ASSET_PUBLIC_KEY: ${NEXT_PUBLIC_ASSET_PUBLIC_KEY:-}
-    image: theliving-web
-    ports:
-      - "${PORT:-3000}:3000"
-    env_file:
-      - path: .env.production.local
-        required: false
-    volumes:
-      - forms-data:/app/data
-    restart: unless-stopped
+# The Living Co. — sitio (www) y panel del blog (app-sanity).
+# Cada aplicación tiene su docker-compose.yml y su .env, y sólo ve sus propias variables.
+#
+#   Servidor:     docker compose up -d --build                      (usa el .env de cada carpeta)
+#   Este equipo:  $env:ENV_FILE='.env.local'; docker compose up -d --build
 
-volumes:
-  forms-data:
+name: theliving
+
+include:
+  - path: ./www/docker-compose.yml
+    env_file: ./www/${ENV_FILE:-.env}
+  - path: ./app-sanity/docker-compose.yml
+    env_file: ./app-sanity/${ENV_FILE:-.env}
