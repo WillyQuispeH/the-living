@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+legacy
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+.env
+.env.*
+npm-debug.log*
+*.md
+*.tsbuildinfo
+.claude
+data

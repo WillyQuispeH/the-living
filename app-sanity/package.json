@@ -1,0 +1,31 @@
+{
+  "name": "theliving-app-sanity",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sanity Studio de The Living Co. (blog / Revista de www)",
+  "packageManager": "yarn@1.22.22",
+  "scripts": {
+    "dev": "node env.mjs node_modules/sanity/bin/sanity dev --port 4301",
+    "build": "node env.mjs node_modules/sanity/bin/sanity build dist -y",
+    "start": "node env.mjs node_modules/sanity/bin/sanity preview dist --port 4301",
+    "typecheck": "tsc --noEmit",
+    "import:articles:dry": "tsx scripts/import-articles.ts --dry-run",
+    "import:articles": "node env.mjs node_modules/tsx/dist/cli.mjs scripts/import-articles.ts"
+  },
+  "dependencies": {
+    "@sanity/vision": "^7.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@sanity/client": "^8.18.0",
+    "@types/node": "^22",
+    "@types/react": "^19.3.4",
+    "groq-js": "^1",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}

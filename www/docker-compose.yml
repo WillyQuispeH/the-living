@@ -1,0 +1,64 @@
+# Sitio público. Se levanta desde la raíz del repo (../docker-compose.yml).
+services:
+  www:
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:4300}
+        SANITY_PROJECT_ID: ${SANITY_PROJECT_ID:-}
+        SANITY_DATASET: ${SANITY_DATASET:-production}
+      # De aquí sale ASSET_SECRET_KEY durante el build: no queda en la imagen.
+      secrets:
+        - www_env
+    image: willyquispe/theliving-www:${WWW_VERSION:-1.2.0}
+    container_name: theliving-www
+    user: "1001:1001"
+    # Sólo local: el proxy inverso del servidor publica el sitio con HTTPS.
+    ports:
+      - "127.0.0.1:${WWW_PORT:-4300}:4300"
+    environment:
+      SANITY_PROJECT_ID: ${SANITY_PROJECT_ID:-}
+      SANITY_DATASET: ${SANITY_DATASET:-production}
+      ASSET_SECRET_KEY: ${ASSET_SECRET_KEY:-}
+      FORMS_DIR: /app/data
+      FORMS_TO: ${FORMS_TO:-contacto@theliving.cl}
+      FORMS_FROM: ${FORMS_FROM:-The Living Co. <no-reply@theliving.cl>}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      ACADEMY_SHEETS_URL: ${ACADEMY_SHEETS_URL:-}
+    volumes:
+      - forms-data:/app/data
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100m
+      - /app/.next/cache:noexec,nosuid,size=200m,uid=1001,gid=1001
+      # Páginas regeneradas (ISR)
+      - /app/.next/server/route-cache:noexec,nosuid,size=100m,uid=1001,gid=1001
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+secrets:
+  www_env:
+    file: ./${ENV_FILE:-.env}
+
+volumes:
+  forms-data:
